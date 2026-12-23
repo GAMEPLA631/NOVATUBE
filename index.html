@@ -452,17 +452,54 @@
             if (!q) return;
             switchTab('home');
             const apiKey = localStorage.getItem('novatube_yt_api_key');
-            if (!apiKey) {
-                const localMatch = DEMO_VIDEOS.filter(v => v.title.toLowerCase().includes(q.toLowerCase()) || v.channel.toLowerCase().includes(q.toLowerCase()));
-                renderYouTubeVideos(localMatch.length ? localMatch : DEMO_VIDEOS);
-                showToast('Pre živé vyhľadávanie na celom YouTube zadajte svoj API kľúč v Nastaveniach.', 'info');
-                return;
+
+            if (apiKey) {
+                try {
+                    await fetchYouTubeByQuery(q, apiKey);
+                    return;
+                } catch (err) {
+                    showToast('Chyba API vyhľadávania, skúšam záložné vyhľadávanie...', 'info');
+                }
             }
+
+            // Univerzálne vyhľadávanie cez verejné Piped/Invidious API (funguje bez API kľúča)
             try {
-                await fetchYouTubeByQuery(q, apiKey);
-            } catch (err) {
-                showToast('Chyba vyhľadávania: ' + err.message, 'error');
+                const pipedRes = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=videos`);
+                if (pipedRes.ok) {
+                    const data = await pipedRes.json();
+                    if (data && Array.isArray(data.items) && data.items.length > 0) {
+                        const videos = data.items
+                            .filter(item => item.url && item.url.includes('v='))
+                            .slice(0, 16)
+                            .map(item => ({
+                                id: item.url.split('v=')[1].split('&')[0],
+                                title: item.title || 'YouTube Video',
+                                channel: item.uploaderName || 'YouTube',
+                                views: item.views ? `${Number(item.views).toLocaleString('sk-SK')} zhliadnutí` : 'YouTube Video',
+                                category: 'Všetko'
+                            }));
+                        if (videos.length > 0) {
+                            currentVideos = videos;
+                            renderYouTubeVideos(videos);
+                            showToast(`Našiel som ${videos.length} výsledkov pre „${q}“.`, 'success');
+                            return;
+                        }
+                    }
+                }
+            } catch (_) {
+                // pokračuje na lokálny fallback
             }
+
+            // Ak nie je dostupná sieť alebo API, vyhľadaj v aktuálnych a ukážkových videách
+            const allLocal = [...currentVideos, ...DEMO_VIDEOS];
+            const unique = Array.from(new Map(allLocal.map(v => [v.id, v])).values());
+            const localMatch = unique.filter(v =>
+                v.title.toLowerCase().includes(q.toLowerCase()) ||
+                v.channel.toLowerCase().includes(q.toLowerCase()) ||
+                (v.category && v.category.toLowerCase().includes(q.toLowerCase()))
+            );
+            renderYouTubeVideos(localMatch.length ? localMatch : unique);
+            showToast(localMatch.length ? `Zobrazené výsledky pre „${q}“.` : 'Pre hľadanie na celom YouTube zadajte API kľúč v Nastaveniach.', 'info');
         }
 
         async function fetchYouTubeByQuery(query, apiKey, silent = false) {

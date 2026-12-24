@@ -17,6 +17,7 @@
             font-family: 'Inter', sans-serif;
             background-color: #09090b;
             color: #f4f4f5;
+            transition: background 0.35s ease;
         }
         /* Skrytie scrollbarov pre horizontálne čipy */
         .no-scrollbar::-webkit-scrollbar {
@@ -28,9 +29,54 @@
         }
         /* Jemný gradient pre prehrávač */
         .glass {
-            background: rgba(24, 24, 27, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(18, 18, 22, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* =========================================================
+           DRUHÝ REŽIM: NOVATUBE+ (LEPŠÍ DIZAJN)
+        ========================================================= */
+        body.enhanced-mode {
+            background-color: #060609;
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(225, 29, 72, 0.16), transparent),
+                radial-gradient(ellipse 50% 40% at 90% 10%, rgba(99, 102, 241, 0.08), transparent);
+        }
+        body.enhanced-mode header {
+            background: rgba(10, 10, 14, 0.88);
+            border-bottom-color: rgba(225, 29, 72, 0.22);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+        body.enhanced-mode .enhanced-only {
+            display: flex;
+        }
+        body.enhanced-mode .enhanced-block {
+            display: block;
+        }
+        .enhanced-only, .enhanced-block {
+            display: none;
+        }
+        body.enhanced-mode #video-grid .video-card {
+            background: linear-gradient(180deg, rgba(24, 24, 30, 0.9), rgba(14, 14, 18, 0.95));
+            border-color: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.7);
+        }
+        body.enhanced-mode #video-grid .video-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(244, 63, 94, 0.45);
+            box-shadow: 0 18px 35px -12px rgba(225, 29, 72, 0.22);
+        }
+        body.enhanced-mode #player-section {
+            border-color: rgba(244, 63, 94, 0.3);
+            box-shadow: 0 25px 60px -15px rgba(225, 29, 72, 0.22);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+            50% { box-shadow: 0 0 18px 2px rgba(225, 29, 72, 0.25); }
+        }
+        body.enhanced-mode #design-mode-toggle {
+            animation: pulseGlow 3s infinite;
         }
     </style>
 </head>
@@ -38,35 +84,64 @@
 
     <!-- HORNÁ LIŠTA (HEADER) -->
     <header class="sticky top-0 z-40 glass border-b border-zinc-800/80 px-3 sm:px-6 py-3">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
             <!-- Logo -->
-            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchTab('home')">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center shadow-lg shadow-rose-900/30">
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0 group" onclick="switchTab('home')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 flex items-center justify-center shadow-lg shadow-rose-900/40 group-hover:scale-105 transition-transform">
                     <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
                 </div>
                 <div class="leading-tight">
-                    <span class="font-extrabold text-lg tracking-tight text-white">Nova<span class="text-rose-500">Tube</span></span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-lg tracking-tight text-white">Nova<span class="text-rose-500">Tube</span></span>
+                        <span id="logo-pro-badge" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-gradient-to-r from-rose-600 to-indigo-600 text-white uppercase tracking-wider">PRO</span>
+                    </div>
                     <span class="block text-[9px] font-semibold tracking-widest text-zinc-400 uppercase">Nova Corporation</span>
                 </div>
             </div>
 
-            <!-- Vyhľadávanie -->
-            <form onsubmit="handleSearch(event)" class="hidden sm:flex flex-1 max-w-xl mx-4">
+            <!-- Vyhľadávanie (Desktop) -->
+            <form onsubmit="handleSearch(event)" class="hidden sm:flex flex-1 max-w-xl mx-2 lg:mx-4 relative">
                 <div class="relative w-full flex items-center">
-                    <input id="search-input" type="text" placeholder="Hľadať na YouTube (videá, hudba, SK YouTuberi)..."
-                        class="w-full bg-zinc-900 border border-zinc-800 focus:border-rose-500 rounded-l-full py-2 pl-4 pr-10 text-sm text-white placeholder-zinc-500 outline-none transition-colors">
-                    <button type="submit" class="bg-zinc-800 hover:bg-zinc-700 border border-l-0 border-zinc-800 rounded-r-full px-5 py-2 text-zinc-300 hover:text-white transition-colors">
+                    <input id="search-input" type="text" autocomplete="off"
+                        oninput="handleSearchInput(this.value)"
+                        onfocus="handleSearchFocus()"
+                        placeholder="Hľadať na YouTube (videá, hudba, SK YouTuberi)..."
+                        class="w-full bg-zinc-900/90 border border-zinc-800 focus:border-rose-500 rounded-l-full py-2 pl-4 pr-9 text-sm text-white placeholder-zinc-500 outline-none transition-all">
+                    <button type="button" id="search-clear-btn" onclick="clearSearchInput()" class="hidden absolute right-14 text-zinc-500 hover:text-white p-1 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <button type="submit" class="bg-zinc-800 hover:bg-rose-600 border border-l-0 border-zinc-800 rounded-r-full px-5 py-2 text-zinc-300 hover:text-white transition-colors">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
+                </div>
+
+                <!-- Živé návrhy vyhľadávania (aktívne najmä v režime NovaTube+) -->
+                <div id="search-suggestions" class="hidden absolute left-0 right-0 top-full mt-2 bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-50">
+                    <!-- Generuje sa cez JS -->
                 </div>
             </form>
 
             <!-- Tlačidlá vpravo -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Prepínač režimu: Klasický vs NovaTube+ Lepší dizajn -->
+                <button id="design-mode-toggle" onclick="toggleDesignMode()" title="Prepnúť režim dizajnu a YouTube vyhľadávania"
+                    class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition-all bg-zinc-900 hover:bg-zinc-800 border-zinc-700/80 text-zinc-200">
+                    <i id="design-mode-icon" class="fa-solid fa-wand-magic-sparkles text-rose-400"></i>
+                    <span id="design-mode-label" class="hidden md:inline">Lepší dizajn</span>
+                </button>
+
+                <!-- Prihlásenie / Používateľský profil (IndexedDB) -->
+                <button id="auth-header-btn" onclick="openAuthOrProfileModal()"
+                    class="flex items-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-200 transition-all">
+                    <i class="fa-solid fa-user-circle text-rose-400 text-sm"></i>
+                    <span class="hidden sm:inline">Prihlásiť sa</span>
+                </button>
+
                 <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="hidden items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-lg shadow-rose-900/20">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden md:inline">Nainštalovať</span>
                 </button>
+
                 <button onclick="openSettingsModal()" title="Nastavenia YouTube API" class="p-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors">
                     <i class="fa-solid fa-gear"></i>
                 </button>
@@ -74,10 +149,12 @@
         </div>
 
         <!-- Mobilné vyhľadávanie -->
-        <form onsubmit="handleSearch(event)" class="sm:hidden mt-2.5 flex items-center">
-            <input id="search-input-mobile" type="text" placeholder="Hľadať na YouTube..."
+        <form onsubmit="handleSearch(event)" class="sm:hidden mt-2.5 flex items-center relative">
+            <input id="search-input-mobile" type="text" autocomplete="off"
+                oninput="handleSearchInput(this.value, true)"
+                placeholder="Hľadať na YouTube..."
                 class="w-full bg-zinc-900 border border-zinc-800 focus:border-rose-500 rounded-l-full py-2 pl-4 pr-3 text-sm text-white placeholder-zinc-500 outline-none">
-            <button type="submit" class="bg-zinc-800 hover:bg-zinc-700 border border-l-0 border-zinc-800 rounded-r-full px-4 py-2 text-zinc-300">
+            <button type="submit" class="bg-zinc-800 hover:bg-rose-600 border border-l-0 border-zinc-800 rounded-r-full px-4 py-2 text-zinc-300 hover:text-white transition-colors">
                 <i class="fa-solid fa-magnifying-glass"></i>
             </button>
         </form>
@@ -86,64 +163,113 @@
     <!-- HLAVNÝ OBSAH -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 sm:pb-8">
 
+        <!-- BANNER REŽIMU NOVATUBE+ (zobrazí sa len v druhom režime) -->
+        <div id="enhanced-banner" class="enhanced-only mb-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-950/60 via-zinc-900/90 to-indigo-950/50 border border-rose-500/25 items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-bold text-white">NovaTube+ Režim je aktívny</p>
+                    <p class="text-[11px] text-zinc-400">Vylepšený dizajn + neobmedzené YouTube vyhľadávanie čohokoľvek s živými návrhmi.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+                <button onclick="quickSearchTopic('Slovensko trendy 2026')" class="px-3 py-1.5 rounded-full bg-zinc-800/80 hover:bg-rose-600 text-zinc-200 hover:text-white transition-colors">
+                    <i class="fa-solid fa-fire text-rose-400 mr-1"></i> Trendy SK
+                </button>
+                <button onclick="quickSearchTopic('najnovšia hudba 2026')" class="px-3 py-1.5 rounded-full bg-zinc-800/80 hover:bg-rose-600 text-zinc-200 hover:text-white transition-colors">
+                    <i class="fa-solid fa-music text-indigo-400 mr-1"></i> Hudba
+                </button>
+                <button onclick="quickSearchTopic('4K dokument príroda')" class="px-3 py-1.5 rounded-full bg-zinc-800/80 hover:bg-rose-600 text-zinc-200 hover:text-white transition-colors">
+                    <i class="fa-solid fa-film text-emerald-400 mr-1"></i> 4K Videá
+                </button>
+            </div>
+        </div>
+
         <!-- NAVIGAČNÉ KARTY (Desktop) -->
         <div class="flex items-center justify-between flex-wrap gap-3 mb-5">
             <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('home')" id="tab-home" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-black transition-colors flex items-center gap-2">
+                <button onclick="switchTab('home')" id="tab-home" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-black transition-all flex items-center gap-2 shadow-sm">
                     <i class="fa-solid fa-house"></i> Domov
                 </button>
-                <button onclick="switchTab('library')" id="tab-library" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-colors flex items-center gap-2">
+                <button onclick="switchTab('library')" id="tab-library" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-all flex items-center gap-2">
                     <i class="fa-solid fa-photo-film"></i> Moja Knižnica
                 </button>
-                <button onclick="switchTab('upload')" id="tab-upload" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-colors flex items-center gap-2">
+                <button onclick="switchTab('upload')" id="tab-upload" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-all flex items-center gap-2">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Nahrať súbor
                 </button>
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="syncVideos(true)" id="sync-btn" class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl border border-zinc-700 transition-colors flex items-center gap-1.5">
+                <button onclick="syncVideos(true)" id="sync-btn" class="text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-xl border border-zinc-800 transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-rotate text-emerald-400" id="sync-icon"></i> Synchronizovať
                 </button>
-                <button onclick="openSettingsModal()" class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl border border-zinc-700 transition-colors">
+                <button onclick="openSettingsModal()" class="text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white px-4 py-2.5 rounded-xl border border-zinc-800 transition-colors">
                     <i class="fa-solid fa-key mr-1.5 text-rose-400"></i> API Kľúč
                 </button>
-                <button onclick="switchTab('upload')" class="text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-xl transition-colors">
+                <button onclick="switchTab('upload')" class="text-xs font-semibold bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white px-4 py-2.5 rounded-xl transition-all shadow-md shadow-rose-950/50">
                     <i class="fa-solid fa-upload mr-1.5"></i> Nahrať do DB
                 </button>
             </div>
         </div>
 
         <!-- PREHRÁVAČ (Zobrazí sa po kliknutí na video) -->
-        <section id="player-section" class="hidden mb-8 bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl">
-            <div class="aspect-video w-full bg-black relative" id="player-container">
-                <!-- Sem sa vloží iframe alebo HTML5 video/audio -->
-            </div>
-            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 id="player-title" class="text-lg sm:text-xl font-bold text-white line-clamp-2">Názov videa</h2>
-                    <p id="player-channel" class="text-sm text-zinc-400 mt-1">Kanál • Zhliadnutia</p>
+        <section id="player-section" class="hidden mb-8 bg-zinc-900/95 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl transition-all">
+            <div class="grid grid-cols-1 lg:grid-cols-12" id="player-layout-grid">
+                <div class="lg:col-span-12" id="player-main-col">
+                    <div class="aspect-video w-full bg-black relative" id="player-container">
+                        <!-- Sem sa vloží iframe alebo HTML5 video/audio -->
+                    </div>
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-zinc-800/80">
+                        <div>
+                            <h2 id="player-title" class="text-lg sm:text-xl font-bold text-white line-clamp-2">Názov videa</h2>
+                            <p id="player-channel" class="text-sm text-zinc-400 mt-1">Kanál • Zhliadnutia</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="player-download-btn" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> Stiahnuť súbor
+                            </button>
+                            <button onclick="closePlayer()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-xmark mr-1"></i> Zavrieť
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="player-download-btn" class="hidden px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors items-center gap-1.5">
-                        <i class="fa-solid fa-download"></i> Stiahnuť súbor
-                    </button>
-                    <button onclick="closePlayer()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors">
-                        <i class="fa-solid fa-xmark mr-1"></i> Zavrieť
-                    </button>
+
+                <!-- Bočný zoznam "Ďalšie videá" (aktívny v režime NovaTube+) -->
+                <div id="player-upnext-col" class="hidden lg:col-span-4 border-t lg:border-t-0 lg:border-l border-zinc-800/80 bg-zinc-950/60 p-4 flex-col max-h-[520px]">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-rose-500"></i> Ďalšie na prehratie
+                    </h3>
+                    <div id="player-upnext-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1">
+                        <!-- Generuje sa cez JS -->
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- SEKCIA: DOMOV (YOUTUBE) -->
         <section id="view-home" class="space-y-5">
+            <!-- Indikátor aktívneho vyhľadávania -->
+            <div id="search-status-bar" class="hidden items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs">
+                <span class="text-zinc-300">
+                    <i class="fa-solid fa-magnifying-glass text-rose-500 mr-2"></i>
+                    Výsledky pre: <strong id="search-status-query" class="text-white"></strong>
+                </span>
+                <button onclick="resetToHomeFeed()" class="text-rose-400 hover:text-rose-300 font-semibold">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Späť na odporúčané
+                </button>
+            </div>
+
             <!-- Kategórie (Čipy) -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                <button onclick="filterCategory('Všetko')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black whitespace-nowrap transition-colors">Všetko</button>
-                <button onclick="filterCategory('Slovenskí YouTuberi')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors">SK YouTuberi</button>
-                <button onclick="filterCategory('Zahraniční')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors">Zahraniční</button>
-                <button onclick="filterCategory('Hudba')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors">Hudba</button>
-                <button onclick="filterCategory('Technológie')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors">Technológie</button>
-                <button onclick="filterCategory('Hry')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors">Hry</button>
+                <button onclick="filterCategory('Všetko')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black whitespace-nowrap transition-all">Všetko</button>
+                <button onclick="filterCategory('Slovenskí YouTuberi')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all">SK YouTuberi</button>
+                <button onclick="filterCategory('Zahraniční')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all">Zahraniční</button>
+                <button onclick="filterCategory('Hudba')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all">Hudba</button>
+                <button onclick="filterCategory('Technológie')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all">Technológie</button>
+                <button onclick="filterCategory('Hry')" class="cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all">Hry</button>
             </div>
 
             <!-- Mriežka videí -->
@@ -159,7 +285,7 @@
                     <h2 class="text-xl font-bold text-white">Moja lokálna knižnica</h2>
                     <p class="text-xs text-zinc-400">Uložené videá a hudba priamo vo vašom zariadení (IndexedDB – funguje aj offline).</p>
                 </div>
-                <span id="library-count" class="text-xs font-semibold bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full">0 súborov</span>
+                <span id="library-count" class="text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full">0 súborov</span>
             </div>
             <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- Lokálne súbory -->
@@ -176,7 +302,7 @@
 
         <!-- SEKCIA: NAHRAŤ SÚBOR -->
         <section id="view-upload" class="hidden max-w-2xl mx-auto">
-            <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-xl">
                 <div class="flex items-center gap-3 mb-6">
                     <div class="w-11 h-11 rounded-xl bg-rose-600/20 text-rose-500 flex items-center justify-center">
                         <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
@@ -227,6 +353,10 @@
             <i class="fa-solid fa-photo-film text-base"></i>
             <span class="text-[10px] font-medium">Knižnica</span>
         </button>
+        <button onclick="openAuthOrProfileModal()" class="flex flex-col items-center gap-1 text-zinc-300 hover:text-white">
+            <i class="fa-solid fa-user text-base"></i>
+            <span class="text-[10px] font-medium">Účet</span>
+        </button>
     </nav>
 
     <!-- MODAL: NASTAVENIA YOUTUBE API KĽÚČA -->
@@ -251,6 +381,124 @@
                 </button>
                 <button onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors">
                     Uložiť kľúč
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PRIHLÁSENIE A REGISTRÁCIA (INDEXED DB) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Účet NovaTube</h3>
+                        <p class="text-[11px] text-zinc-400">Všetky účty sú bezpečne uložené v IndexedDB</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Prepínač Prihlásenie / Registrácia -->
+            <div class="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800 mb-5">
+                <button id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition-all">
+                    Prihlásenie
+                </button>
+                <button id="auth-tab-register" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">
+                    Registrácia
+                </button>
+            </div>
+
+            <!-- Formulár: Prihlásenie -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Používateľské meno alebo e-mail</label>
+                    <input id="login-identifier" type="text" required placeholder="meno alebo email@priklad.sk"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Heslo</label>
+                    <input id="login-password" type="password" required placeholder="••••••••"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-semibold text-sm transition-all shadow-lg shadow-rose-900/20">
+                    Prihlásiť sa
+                </button>
+            </form>
+
+            <!-- Formulár: Registrácia -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Používateľské meno</label>
+                    <input id="reg-username" type="text" required minlength="3" placeholder="Napr. MarekSK"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">E-mailová adresa</label>
+                    <input id="reg-email" type="email" required placeholder="marek@novatube.sk"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Heslo</label>
+                    <input id="reg-password" type="password" required minlength="4" placeholder="Min. 4 znaky"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1">Potvrdiť heslo</label>
+                    <input id="reg-password-confirm" type="password" required minlength="4" placeholder="Zopakujte heslo"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-semibold text-sm transition-all shadow-lg shadow-rose-900/20">
+                    Vytvoriť účet a uložiť do DB
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PROFIL PRIHLÁSENÉHO POUŽÍVATEĽA -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-rose-500"></i> Môj profil
+                </h3>
+                <button onclick="closeProfileModal()" class="text-zinc-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-950 border border-zinc-800 mb-4">
+                <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-white text-xl font-extrabold shrink-0">
+                    N
+                </div>
+                <div class="min-w-0">
+                    <p id="profile-username" class="text-base font-bold text-white truncate">Používateľ</p>
+                    <p id="profile-email" class="text-xs text-zinc-400 truncate">email@novatube.sk</p>
+                    <p id="profile-created" class="text-[11px] text-emerald-400 mt-1">Uložené v IndexedDB</p>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+                    <span>Registrované účty v tomto zariadení (IndexedDB):</span>
+                    <span id="db-users-count" class="font-bold text-white">0</span>
+                </div>
+                <div id="db-users-list" class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                    <!-- Zoznam účtov v IndexedDB -->
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="closeProfileModal(); openAuthModal('register');" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-colors">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Nový účet
+                </button>
+                <button onclick="logoutUser()" class="flex-1 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold transition-colors">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Odhlásiť sa
                 </button>
             </div>
         </div>
@@ -309,8 +557,66 @@
         }
 
         /* =========================================================
-           2. TOAST NOTIFIKÁCIE & NAVIGÁCIA
+           2. TOAST NOTIFIKÁCIE, NAVIGÁCIA & PREPÍNAČ REŽIMU DIZAJNU
         ========================================================= */
+        let isEnhancedMode = localStorage.getItem('novatube_design_mode') === 'enhanced';
+
+        function applyDesignMode() {
+            const toggleBtn = document.getElementById('design-mode-toggle');
+            const label = document.getElementById('design-mode-label');
+            const proBadge = document.getElementById('logo-pro-badge');
+            const searchInput = document.getElementById('search-input');
+
+            if (isEnhancedMode) {
+                document.body.classList.add('enhanced-mode');
+                if (toggleBtn) {
+                    toggleBtn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition-all bg-gradient-to-r from-rose-600 to-indigo-600 border-rose-400/50 text-white shadow-lg shadow-rose-900/30';
+                }
+                if (label) label.textContent = 'NovaTube+';
+                if (proBadge) proBadge.classList.remove('hidden');
+                if (searchInput) searchInput.placeholder = 'Hľadať čokoľvek na YouTube (videá, hudba, tvorcovia, návody)...';
+            } else {
+                document.body.classList.remove('enhanced-mode');
+                if (toggleBtn) {
+                    toggleBtn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition-all bg-zinc-900 hover:bg-zinc-800 border-zinc-700/80 text-zinc-200';
+                }
+                if (label) label.textContent = 'Lepší dizajn';
+                if (proBadge) proBadge.classList.add('hidden');
+                if (searchInput) searchInput.placeholder = 'Hľadať na YouTube (videá, hudba, SK YouTuberi)...';
+            }
+            updatePlayerLayoutForMode();
+            renderYouTubeVideos(currentVideos);
+        }
+
+        function toggleDesignMode() {
+            isEnhancedMode = !isEnhancedMode;
+            localStorage.setItem('novatube_design_mode', isEnhancedMode ? 'enhanced' : 'classic');
+            applyDesignMode();
+            showToast(
+                isEnhancedMode
+                    ? 'Prepnuté na NovaTube+ (Lepší dizajn & neobmedzené YouTube vyhľadávanie)!'
+                    : 'Prepnuté späť na klasický režim NovaTube.',
+                isEnhancedMode ? 'success' : 'info'
+            );
+        }
+
+        function updatePlayerLayoutForMode() {
+            const mainCol = document.getElementById('player-main-col');
+            const upnextCol = document.getElementById('player-upnext-col');
+            if (!mainCol || !upnextCol) return;
+
+            if (isEnhancedMode) {
+                mainCol.className = 'lg:col-span-8';
+                upnextCol.classList.remove('hidden');
+                upnextCol.classList.add('flex');
+                renderUpNextList();
+            } else {
+                mainCol.className = 'lg:col-span-12';
+                upnextCol.classList.add('hidden');
+                upnextCol.classList.remove('flex');
+            }
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const colors = {
@@ -333,29 +639,29 @@
                 document.getElementById(`view-${id}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${id}`);
                 if (btn) {
-                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-colors flex items-center gap-2';
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-900 text-zinc-300 hover:bg-zinc-800 transition-all flex items-center gap-2';
                 }
             });
             document.getElementById(`view-${tab}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tab}`);
             if (activeBtn) {
-                activeBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-black transition-colors flex items-center gap-2';
+                activeBtn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-black transition-all flex items-center gap-2 shadow-sm';
             }
             if (tab === 'library') loadLocalLibrary();
         }
 
         /* =========================================================
-           3. YOUTUBE DATA API v3 & UKÁŽKOVÉ VIDEÁ & SYNCHRONIZÁCIA
+           3. YOUTUBE DATA API v3, UNIVERZÁLNE YOUTUBE VYHĽADÁVANIE & VIDEÁ
         ========================================================= */
         const DEMO_VIDEOS = [
-            { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', views: 'Naživo', category: 'Hudba' },
-            { id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR (Ultra HD)', channel: 'Jacob + Katie Schwarz', views: '140 mil. zhliadnutí', category: 'Technológie' },
-            { id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K - Blender Open Movie', channel: 'Blender Foundation', views: '24 mil. zhliadnutí', category: 'Hry' },
-            { id: '5qap5aO4i9A', title: 'Chill Synthwave & Retrowave Mix', channel: 'NovaTube Music', views: '8,2 mil. zhliadnutí', category: 'Hudba' },
-            { id: 'tgbNymZ7vqY', title: 'Bohemian Rhapsody - Zahraničný Hudobný Hit', channel: 'Music Legends', views: '185 mil. zhliadnutí', category: 'Zahraniční' },
-            { id: 'dQw4w9WgXcQ', title: 'Rick Astley - Never Gonna Give You Up (4K)', channel: 'Rick Astley', views: '1,5 mld. zhliadnutí', category: 'Zahraniční' },
-            { id: 'M7lc1UVf-VE', title: 'YouTube Developers Live - Ako funguje prehrávač', channel: 'Google for Developers', views: '2,1 mil. zhliadnutí', category: 'Technológie' },
-            { id: 'jNQXAC9IVRw', title: 'Me at the zoo - Prvé video v histórii YouTube', channel: 'jawed', views: '330 mil. zhliadnutí', category: 'Zahraniční' }
+            { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channel: 'Lofi Girl', views: 'Naživo', duration: 'LIVE', category: 'Hudba' },
+            { id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR (Ultra HD)', channel: 'Jacob + Katie Schwarz', views: '140 mil. zhliadnutí', duration: '5:13', category: 'Technológie' },
+            { id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny 60fps 4K - Blender Open Movie', channel: 'Blender Foundation', views: '24 mil. zhliadnutí', duration: '10:34', category: 'Hry' },
+            { id: '5qap5aO4i9A', title: 'Chill Synthwave & Retrowave Mix', channel: 'NovaTube Music', views: '8,2 mil. zhliadnutí', duration: '1:12:40', category: 'Hudba' },
+            { id: 'tgbNymZ7vqY', title: 'Bohemian Rhapsody - Zahraničný Hudobný Hit', channel: 'Music Legends', views: '185 mil. zhliadnutí', duration: '4:44', category: 'Zahraniční' },
+            { id: 'dQw4w9WgXcQ', title: 'Rick Astley - Never Gonna Give You Up (4K)', channel: 'Rick Astley', views: '1,5 mld. zhliadnutí', duration: '3:33', category: 'Zahraniční' },
+            { id: 'M7lc1UVf-VE', title: 'YouTube Developers Live - Ako funguje prehrávač', channel: 'Google for Developers', views: '2,1 mil. zhliadnutí', duration: '14:20', category: 'Technológie' },
+            { id: 'jNQXAC9IVRw', title: 'Me at the zoo - Prvé video v histórii YouTube', channel: 'jawed', views: '330 mil. zhliadnutí', duration: '0:19', category: 'Zahraniční' }
         ];
 
         const SYNC_QUERIES = [
@@ -368,36 +674,80 @@
         ];
 
         let currentVideos = [...DEMO_VIDEOS];
+        let activeVideoId = null;
+        let suggestDebounce = null;
+
+        function getChannelColor(name) {
+            const palette = ['from-rose-500 to-red-600', 'from-indigo-500 to-purple-600', 'from-emerald-500 to-teal-600', 'from-amber-500 to-orange-600', 'from-sky-500 to-blue-600'];
+            let sum = 0;
+            for (let i = 0; i < (name || '').length; i++) sum += name.charCodeAt(i);
+            return palette[sum % palette.length];
+        }
 
         function renderYouTubeVideos(videos) {
             const grid = document.getElementById('video-grid');
             grid.innerHTML = '';
             videos.forEach(v => {
+                const initial = (v.channel || 'Y').trim().charAt(0).toUpperCase();
+                const avatarGradient = getChannelColor(v.channel);
+                const badgeText = v.duration || (v.views === 'Naživo' ? 'LIVE' : 'HD');
+                const isLive = badgeText === 'LIVE' || v.views === 'Naživo';
+
                 const card = document.createElement('div');
-                card.className = 'group bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800/70 hover:border-zinc-700 rounded-2xl overflow-hidden cursor-pointer transition-all';
+                card.className = 'video-card group bg-zinc-900/75 hover:bg-zinc-900 border border-zinc-800/80 hover:border-zinc-700 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200';
                 card.onclick = () => playYouTubeVideo(v);
                 card.innerHTML = `
                     <div class="relative aspect-video bg-zinc-950 overflow-hidden">
                         <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${escapeHtml(v.title)}"
                              onerror="this.src='https://placehold.co/480x270/18181b/f4f4f5?text=NovaTube'"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wide ${isLive ? 'bg-rose-600 text-white' : 'bg-black/80 text-zinc-100'}">
+                            ${escapeHtml(badgeText)}
+                        </span>
                         <div class="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors flex items-center justify-center">
-                            <div class="w-11 h-11 rounded-full bg-rose-600/90 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all shadow-lg">
+                            <div class="w-12 h-12 rounded-full bg-rose-600/95 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all shadow-xl shadow-rose-900/40">
                                 <i class="fa-solid fa-play ml-0.5"></i>
                             </div>
                         </div>
                     </div>
-                    <div class="p-3.5">
-                        <h3 class="text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h3>
-                        <p class="text-xs text-zinc-400 mt-1.5">${escapeHtml(v.channel)}</p>
-                        <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(v.views || 'YouTube Video')}</p>
+                    <div class="p-3.5 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br ${avatarGradient} flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 shadow-sm">
+                            ${escapeHtml(initial)}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h3 class="text-sm font-semibold text-white line-clamp-2 leading-snug group-hover:text-rose-400 transition-colors">${escapeHtml(v.title)}</h3>
+                            <p class="text-xs text-zinc-400 mt-1.5 truncate">${escapeHtml(v.channel)}</p>
+                            <p class="text-[11px] text-zinc-500 mt-0.5 truncate">${escapeHtml(v.views || 'YouTube Video')}</p>
+                        </div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
+            if (isEnhancedMode) renderUpNextList();
+        }
+
+        function renderUpNextList() {
+            const list = document.getElementById('player-upnext-list');
+            if (!list) return;
+            list.innerHTML = '';
+            const items = currentVideos.filter(v => v.id !== activeVideoId).slice(0, 10);
+            items.forEach(v => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2.5 p-2 rounded-xl hover:bg-zinc-900 border border-transparent hover:border-zinc-800 cursor-pointer transition-all group';
+                row.onclick = () => playYouTubeVideo(v);
+                row.innerHTML = `
+                    <img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="" class="w-24 aspect-video object-cover rounded-lg bg-zinc-900 shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-zinc-100 group-hover:text-rose-400 line-clamp-2 leading-snug">${escapeHtml(v.title)}</p>
+                        <p class="text-[11px] text-zinc-400 truncate mt-1">${escapeHtml(v.channel)}</p>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
         }
 
         function playYouTubeVideo(v) {
+            activeVideoId = v.id;
             const section = document.getElementById('player-section');
             const container = document.getElementById('player-container');
             document.getElementById('player-title').textContent = v.title;
@@ -407,11 +757,13 @@
             dlBtn.classList.remove('flex');
 
             container.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+            updatePlayerLayoutForMode();
             section.classList.remove('hidden');
             section.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
         function closePlayer() {
+            activeVideoId = null;
             document.getElementById('player-container').innerHTML = '';
             document.getElementById('player-section').classList.add('hidden');
         }
@@ -419,78 +771,364 @@
         function filterCategory(cat) {
             document.querySelectorAll('.cat-chip').forEach(btn => {
                 if (btn.innerText === cat || (cat === 'Slovenskí YouTuberi' && btn.innerText === 'SK YouTuberi')) {
-                    btn.className = 'cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black whitespace-nowrap transition-colors';
+                    btn.className = 'cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-black whitespace-nowrap transition-all';
                 } else {
-                    btn.className = 'cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-300 hover:bg-zinc-700 whitespace-nowrap transition-colors';
+                    btn.className = 'cat-chip px-4 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 whitespace-nowrap transition-all';
                 }
             });
 
+            hideSearchStatus();
             const apiKey = localStorage.getItem('novatube_yt_api_key');
             if (cat === 'Všetko') {
                 renderYouTubeVideos(currentVideos);
                 return;
             }
 
+            const queryMap = {
+                'Slovenskí YouTuberi': 'slovensky youtuber',
+                'Zahraniční': 'trending worldwide youtube',
+                'Hudba': 'new music hits 2026',
+                'Technológie': 'technology review 4k',
+                'Hry': 'gaming highlights'
+            };
+
             if (apiKey) {
-                const queryMap = {
-                    'Slovenskí YouTuberi': 'slovensky youtuber',
-                    'Zahraniční': 'trending worldwide youtube',
-                    'Hudba': 'new music hits 2026',
-                    'Technológie': 'technology review 4k',
-                    'Hry': 'gaming highlights'
-                };
                 fetchYouTubeByQuery(queryMap[cat] || cat, apiKey);
+            } else if (isEnhancedMode) {
+                searchYouTubeEverywhere(queryMap[cat] || cat, true);
             } else {
                 const filtered = currentVideos.filter(v => v.category === cat);
                 renderYouTubeVideos(filtered.length ? filtered : currentVideos);
             }
         }
 
-        async function handleSearch(e) {
-            e.preventDefault();
-            const q = (document.getElementById('search-input').value || document.getElementById('search-input-mobile').value || '').trim();
-            if (!q) return;
-            switchTab('home');
-            const apiKey = localStorage.getItem('novatube_yt_api_key');
+        /* =========================================================
+           ŽIVÉ NÁVRHY & UNIVERZÁLNE YOUTUBE VYHĽADÁVANIE (AKO NA YOUTUBE)
+        ========================================================= */
+        function handleSearchInput(val, isMobile = false) {
+            const clearBtn = document.getElementById('search-clear-btn');
+            if (clearBtn) {
+                if (val.trim()) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            if (!isMobile) {
+                document.getElementById('search-input-mobile').value = val;
+            } else {
+                document.getElementById('search-input').value = val;
+            }
 
+            if (!isEnhancedMode || isMobile) {
+                hideSuggestions();
+                return;
+            }
+
+            const q = val.trim();
+            clearTimeout(suggestDebounce);
+            if (!q) {
+                showRecentSearchSuggestions();
+                return;
+            }
+
+            suggestDebounce = setTimeout(async () => {
+                const suggestions = await fetchYouTubeSuggestions(q);
+                renderSuggestionsDropdown(suggestions, q);
+            }, 180);
+        }
+
+        function handleSearchFocus() {
+            if (!isEnhancedMode) return;
+            const val = document.getElementById('search-input').value.trim();
+            if (!val) showRecentSearchSuggestions();
+            else handleSearchInput(val);
+        }
+
+        function clearSearchInput() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            document.getElementById('search-clear-btn').classList.add('hidden');
+            hideSuggestions();
+        }
+
+        function hideSuggestions() {
+            const box = document.getElementById('search-suggestions');
+            if (box) box.classList.add('hidden');
+        }
+
+        function saveSearchHistory(q) {
+            const history = JSON.parse(localStorage.getItem('novatube_search_history') || '[]');
+            const updated = [q, ...history.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+            localStorage.setItem('novatube_search_history', JSON.stringify(updated));
+        }
+
+        function showRecentSearchSuggestions() {
+            const history = JSON.parse(localStorage.getItem('novatube_search_history') || '[]');
+            if (!history.length) {
+                hideSuggestions();
+                return;
+            }
+            renderSuggestionsDropdown(history, '', true);
+        }
+
+        function renderSuggestionsDropdown(items, query, isHistory = false) {
+            const box = document.getElementById('search-suggestions');
+            if (!box || !items.length) {
+                hideSuggestions();
+                return;
+            }
+            box.innerHTML = '';
+            items.slice(0, 8).forEach(text => {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'w-full text-left px-4 py-2.5 text-sm text-zinc-200 hover:bg-zinc-800/90 flex items-center gap-3 transition-colors';
+                row.innerHTML = `
+                    <i class="fa-solid ${isHistory ? 'fa-clock-rotate-left text-zinc-500' : 'fa-magnifying-glass text-rose-400'} text-xs"></i>
+                    <span class="truncate flex-1">${escapeHtml(text)}</span>
+                    <i class="fa-solid fa-arrow-up-left text-[11px] text-zinc-500"></i>
+                `;
+                row.onclick = () => {
+                    document.getElementById('search-input').value = text;
+                    document.getElementById('search-input-mobile').value = text;
+                    hideSuggestions();
+                    quickSearchTopic(text);
+                };
+                box.appendChild(row);
+            });
+            box.classList.remove('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('search-suggestions');
+            const input = document.getElementById('search-input');
+            if (box && input && !box.contains(e.target) && e.target !== input) {
+                hideSuggestions();
+            }
+        });
+
+        function fetchYouTubeSuggestions(query) {
+            return new Promise((resolve) => {
+                const cbName = 'ytSuggestCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+                const script = document.createElement('script');
+                const timer = setTimeout(() => { cleanup(); resolve([]); }, 2200);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    delete window[cbName];
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = (data) => {
+                    cleanup();
+                    try {
+                        const list = (data && Array.isArray(data[1])) ? data[1].map(item => item[0]) : [];
+                        resolve(list);
+                    } catch {
+                        resolve([]);
+                    }
+                };
+
+                script.src = `https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&hl=sk&q=${encodeURIComponent(query)}&callback=${cbName}`;
+                script.onerror = () => { cleanup(); resolve([]); };
+                document.body.appendChild(script);
+            });
+        }
+
+        function quickSearchTopic(q) {
+            document.getElementById('search-input').value = q;
+            document.getElementById('search-input-mobile').value = q;
+            switchTab('home');
+            searchYouTubeEverywhere(q);
+        }
+
+        function showSearchStatus(q) {
+            const bar = document.getElementById('search-status-bar');
+            const label = document.getElementById('search-status-query');
+            if (bar && label) {
+                label.textContent = q;
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+            }
+        }
+
+        function hideSearchStatus() {
+            const bar = document.getElementById('search-status-bar');
+            if (bar) {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+            }
+        }
+
+        function resetToHomeFeed() {
+            clearSearchInput();
+            hideSearchStatus();
+            syncVideos(false);
+        }
+
+        function formatDurationSec(sec) {
+            if (!sec || isNaN(sec) || sec <= 0) return '';
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = Math.floor(sec % 60);
+            if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        async function fetchWithTimeout(url, ms = 4500) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), ms);
+            try {
+                const res = await fetch(url, { signal: ctrl.signal });
+                clearTimeout(timer);
+                return res;
+            } catch (e) {
+                clearTimeout(timer);
+                throw e;
+            }
+        }
+
+        function extractVideosFromYtHtml(html) {
+            const match = html.match(/var ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s) ||
+                          html.match(/ytInitialData"\s*:\s*(\{.+?\})\s*,\s*"/);
+            if (!match) return [];
+            const data = JSON.parse(match[1]);
+            const results = [];
+            const stack = [data];
+
+            while (stack.length && results.length < 20) {
+                const node = stack.pop();
+                if (!node || typeof node !== 'object') continue;
+                if (node.videoRenderer && node.videoRenderer.videoId) {
+                    const vr = node.videoRenderer;
+                    const title = vr.title?.runs?.map(r => r.text).join('') || vr.title?.simpleText || 'YouTube Video';
+                    const channel = vr.ownerText?.runs?.[0]?.text || vr.longBylineText?.runs?.[0]?.text || 'YouTube';
+                    const views = vr.shortViewCountText?.simpleText || vr.viewCountText?.simpleText || 'YouTube Video';
+                    const duration = vr.lengthText?.simpleText || '';
+                    results.push({ id: vr.videoId, title, channel, views, duration, category: 'Všetko' });
+                } else {
+                    for (const key of Object.keys(node)) {
+                        const val = node[key];
+                        if (val && typeof val === 'object') stack.push(val);
+                    }
+                }
+            }
+            return results;
+        }
+
+        async function searchYouTubeEverywhere(q, silent = false) {
+            saveSearchHistory(q);
+            showSearchStatus(q);
+            const grid = document.getElementById('video-grid');
+            grid.innerHTML = Array.from({ length: 8 }).map(() => `
+                <div class="bg-zinc-900/60 border border-zinc-800/70 rounded-2xl overflow-hidden animate-pulse">
+                    <div class="aspect-video bg-zinc-800/70"></div>
+                    <div class="p-3.5 space-y-2">
+                        <div class="h-4 bg-zinc-800 rounded w-5/6"></div>
+                        <div class="h-3 bg-zinc-800 rounded w-1/2"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            const apiKey = localStorage.getItem('novatube_yt_api_key');
             if (apiKey) {
                 try {
-                    await fetchYouTubeByQuery(q, apiKey);
+                    await fetchYouTubeByQuery(q, apiKey, silent);
                     return;
                 } catch (err) {
-                    showToast('Chyba API vyhľadávania, skúšam záložné vyhľadávanie...', 'info');
+                    if (!silent) showToast('API kľúč zlyhal, prepínam na priame YouTube vyhľadávanie...', 'info');
                 }
             }
 
-            // Univerzálne vyhľadávanie cez verejné Piped/Invidious API (funguje bez API kľúča)
-            try {
-                const pipedRes = await fetch(`https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(q)}&filter=videos`);
-                if (pipedRes.ok) {
-                    const data = await pipedRes.json();
-                    if (data && Array.isArray(data.items) && data.items.length > 0) {
-                        const videos = data.items
-                            .filter(item => item.url && item.url.includes('v='))
-                            .slice(0, 16)
-                            .map(item => ({
-                                id: item.url.split('v=')[1].split('&')[0],
-                                title: item.title || 'YouTube Video',
-                                channel: item.uploaderName || 'YouTube',
-                                views: item.views ? `${Number(item.views).toLocaleString('sk-SK')} zhliadnutí` : 'YouTube Video',
-                                category: 'Všetko'
-                            }));
+            // 1. Piped API zrkadlá
+            const pipedMirrors = [
+                'https://pipedapi.kavin.rocks',
+                'https://pipedapi.adminforge.de',
+                'https://api.piped.private.coffee',
+                'https://pipedapi.darkness.services'
+            ];
+            for (const host of pipedMirrors) {
+                try {
+                    const res = await fetchWithTimeout(`${host}/search?q=${encodeURIComponent(q)}&filter=videos`, 4200);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && Array.isArray(data.items) && data.items.length > 0) {
+                            const videos = data.items
+                                .filter(item => item.url && item.url.includes('v='))
+                                .slice(0, 20)
+                                .map(item => ({
+                                    id: item.url.split('v=')[1].split('&')[0],
+                                    title: item.title || 'YouTube Video',
+                                    channel: item.uploaderName || 'YouTube',
+                                    views: item.views ? `${Number(item.views).toLocaleString('sk-SK')} zhliadnutí` : 'YouTube Video',
+                                    duration: item.duration > 0 ? formatDurationSec(item.duration) : '',
+                                    category: 'Všetko'
+                                }));
+                            if (videos.length > 0) {
+                                currentVideos = videos;
+                                renderYouTubeVideos(videos);
+                                if (!silent) showToast(`Našiel som ${videos.length} videí pre „${q}“.`, 'success');
+                                return;
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // 2. Invidious API zrkadlá
+            const invidiousMirrors = [
+                'https://inv.nadeko.net',
+                'https://invidious.nerdvpn.de',
+                'https://yewtu.be'
+            ];
+            for (const host of invidiousMirrors) {
+                try {
+                    const res = await fetchWithTimeout(`${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video`, 4200);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data) && data.length > 0) {
+                            const videos = data
+                                .filter(item => item.videoId)
+                                .slice(0, 20)
+                                .map(item => ({
+                                    id: item.videoId,
+                                    title: item.title || 'YouTube Video',
+                                    channel: item.author || 'YouTube',
+                                    views: item.viewCount ? `${Number(item.viewCount).toLocaleString('sk-SK')} zhliadnutí` : 'YouTube Video',
+                                    duration: item.lengthSeconds ? formatDurationSec(item.lengthSeconds) : '',
+                                    category: 'Všetko'
+                                }));
+                            if (videos.length > 0) {
+                                currentVideos = videos;
+                                renderYouTubeVideos(videos);
+                                if (!silent) showToast(`Našiel som ${videos.length} videí pre „${q}“.`, 'success');
+                                return;
+                            }
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // 3. Priame čítanie výsledkov z YouTube cez CORS proxy
+            const ytTarget = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+            const corsProxies = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(ytTarget)}`,
+                `https://corsproxy.io/?${encodeURIComponent(ytTarget)}`
+            ];
+            for (const proxyUrl of corsProxies) {
+                try {
+                    const res = await fetchWithTimeout(proxyUrl, 5500);
+                    if (res.ok) {
+                        const html = await res.text();
+                        const videos = extractVideosFromYtHtml(html);
                         if (videos.length > 0) {
                             currentVideos = videos;
                             renderYouTubeVideos(videos);
-                            showToast(`Našiel som ${videos.length} výsledkov pre „${q}“.`, 'success');
+                            if (!silent) showToast(`Našiel som ${videos.length} výsledkov pre „${q}“.`, 'success');
                             return;
                         }
                     }
-                }
-            } catch (_) {
-                // pokračuje na lokálny fallback
+                } catch (_) {}
             }
 
-            // Ak nie je dostupná sieť alebo API, vyhľadaj v aktuálnych a ukážkových videách
+            // 4. Lokálny fallback ak nie je dostupná sieť
             const allLocal = [...currentVideos, ...DEMO_VIDEOS];
             const unique = Array.from(new Map(allLocal.map(v => [v.id, v])).values());
             const localMatch = unique.filter(v =>
@@ -499,11 +1137,20 @@
                 (v.category && v.category.toLowerCase().includes(q.toLowerCase()))
             );
             renderYouTubeVideos(localMatch.length ? localMatch : unique);
-            showToast(localMatch.length ? `Zobrazené výsledky pre „${q}“.` : 'Pre hľadanie na celom YouTube zadajte API kľúč v Nastaveniach.', 'info');
+            showToast(localMatch.length ? `Zobrazené lokálne výsledky pre „${q}“.` : 'Nepodarilo sa spojiť so servermi YouTube. Skontrolujte pripojenie alebo zadajte API kľúč.', 'info');
+        }
+
+        async function handleSearch(e) {
+            e.preventDefault();
+            hideSuggestions();
+            const q = (document.getElementById('search-input').value || document.getElementById('search-input-mobile').value || '').trim();
+            if (!q) return;
+            switchTab('home');
+            await searchYouTubeEverywhere(q);
         }
 
         async function fetchYouTubeByQuery(query, apiKey, silent = false) {
-            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&order=date&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=16&order=relevance&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKey)}`;
             const res = await fetch(url);
             const data = await res.json();
             if (data.error) throw new Error(data.error.message);
@@ -512,26 +1159,27 @@
                 id: item.id.videoId,
                 title: item.snippet.title,
                 channel: item.snippet.channelTitle,
-                views: 'Nové z YouTube',
+                views: 'YouTube Video',
                 category: 'Všetko'
             }));
             currentVideos = videos;
             renderYouTubeVideos(videos);
             if (!silent) {
-                showToast(`Synchronizovaných ${videos.length} nových videí!`, 'success');
+                showToast(`Načítaných ${videos.length} videí z YouTube!`, 'success');
             }
         }
 
         async function syncVideos(isManual = false) {
             const icon = document.getElementById('sync-icon');
             if (icon) icon.classList.add('fa-spin');
+            hideSearchStatus();
 
             const apiKey = localStorage.getItem('novatube_yt_api_key');
             if (!apiKey) {
                 currentVideos = [...DEMO_VIDEOS].sort(() => Math.random() - 0.5);
                 renderYouTubeVideos(currentVideos);
                 if (isManual) {
-                    showToast('Pre živú synchronizáciu nových YouTube videí pridajte svoj API kľúč v Nastaveniach.', 'info');
+                    showToast('Zoznam videí bol obnovený. Pre vlastné API výsledky pridajte kľúč v Nastaveniach.', 'info');
                 }
                 setTimeout(() => { if (icon) icon.classList.remove('fa-spin'); }, 500);
                 return;
@@ -574,16 +1222,23 @@
         }
 
         /* =========================================================
-           5. LOKÁLNA KNIŽNICA (INDEXED DB)
+           5. LOKÁLNA DATABÁZA (INDEXED DB): MÉDIÁ + ÚČTY POUŽÍVATEĽOV
         ========================================================= */
         let db = null;
+        let currentUser = null;
+
         function initDB() {
             return new Promise((resolve) => {
-                const req = indexedDB.open('NovaTubeDB', 1);
+                const req = indexedDB.open('NovaTubeDB', 2);
                 req.onupgradeneeded = (e) => {
                     const database = e.target.result;
                     if (!database.objectStoreNames.contains('media')) {
                         database.createObjectStore('media', { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!database.objectStoreNames.contains('users')) {
+                        const userStore = database.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+                        userStore.createIndex('email', 'email', { unique: true });
+                        userStore.createIndex('username', 'username', { unique: true });
                     }
                 };
                 req.onsuccess = (e) => { db = e.target.result; resolve(); };
@@ -591,6 +1246,231 @@
             });
         }
 
+        async function hashPassword(password) {
+            if (window.crypto && window.crypto.subtle) {
+                const buf = new TextEncoder().encode('novatube_salt_' + password);
+                const digest = await crypto.subtle.digest('SHA-256', buf);
+                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let hash = 0;
+            const s = 'novatube_salt_' + password;
+            for (let i = 0; i < s.length; i++) {
+                hash = ((hash << 5) - hash) + s.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'h_' + Math.abs(hash).toString(16);
+        }
+
+        function getAllUsersFromDB() {
+            return new Promise((resolve) => {
+                if (!db || !db.objectStoreNames.contains('users')) return resolve([]);
+                const tx = db.transaction('users', 'readonly');
+                const req = tx.objectStore('users').getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        function getUserByIdFromDB(id) {
+            return new Promise((resolve) => {
+                if (!db || !db.objectStoreNames.contains('users')) return resolve(null);
+                const tx = db.transaction('users', 'readonly');
+                const req = tx.objectStore('users').get(id);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function restoreAuthSession() {
+            const savedId = Number(localStorage.getItem('novatube_current_user_id'));
+            if (savedId) {
+                const user = await getUserByIdFromDB(savedId);
+                if (user) currentUser = user;
+                else localStorage.removeItem('novatube_current_user_id');
+            }
+            updateAuthHeaderUI();
+        }
+
+        function updateAuthHeaderUI() {
+            const btn = document.getElementById('auth-header-btn');
+            if (!btn) return;
+            if (currentUser) {
+                const initial = currentUser.username.charAt(0).toUpperCase();
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-gradient-to-br from-rose-500 to-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">${escapeHtml(initial)}</span>
+                    <span class="hidden sm:inline max-w-[100px] truncate text-white">${escapeHtml(currentUser.username)}</span>
+                `;
+            } else {
+                btn.innerHTML = `
+                    <i class="fa-solid fa-user-circle text-rose-400 text-sm"></i>
+                    <span class="hidden sm:inline">Prihlásiť sa</span>
+                `;
+            }
+        }
+
+        function openAuthOrProfileModal() {
+            if (currentUser) openProfileModal();
+            else openAuthModal('login');
+        }
+
+        function openAuthModal(mode = 'login') {
+            switchAuthMode(mode);
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function switchAuthMode(mode) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('auth-tab-login');
+            const tabReg = document.getElementById('auth-tab-register');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition-all';
+                tabReg.className = 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white transition-all';
+                tabLogin.className = 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            if (!db) return showToast('Databáza nie je pripravená.', 'error');
+
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const pass = document.getElementById('reg-password').value;
+            const passConfirm = document.getElementById('reg-password-confirm').value;
+
+            if (pass !== passConfirm) {
+                showToast('Heslá sa nezhodujú!', 'error');
+                return;
+            }
+
+            const existingUsers = await getAllUsersFromDB();
+            if (existingUsers.some(u => u.email === email)) {
+                showToast('Účet s týmto e-mailom už existuje.', 'error');
+                return;
+            }
+            if (existingUsers.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+                showToast('Toto používateľské meno je už obsadené.', 'error');
+                return;
+            }
+
+            const passwordHash = await hashPassword(pass);
+            const newUser = {
+                username,
+                email,
+                passwordHash,
+                createdAt: new Date().toLocaleDateString('sk-SK')
+            };
+
+            const tx = db.transaction('users', 'readwrite');
+            const req = tx.objectStore('users').add(newUser);
+            req.onsuccess = (ev) => {
+                newUser.id = ev.target.result;
+                currentUser = newUser;
+                localStorage.setItem('novatube_current_user_id', String(newUser.id));
+                updateAuthHeaderUI();
+                e.target.reset();
+                closeAuthModal();
+                showToast(`Vitajte na NovaTube, ${username}! Účet bol uložený do IndexedDB.`, 'success');
+            };
+            req.onerror = () => {
+                showToast('Nepodarilo sa vytvoriť účet.', 'error');
+            };
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            if (!db) return showToast('Databáza nie je pripravená.', 'error');
+
+            const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const passwordHash = await hashPassword(password);
+
+            const users = await getAllUsersFromDB();
+            const user = users.find(u =>
+                (u.email === identifier || u.username.toLowerCase() === identifier) &&
+                u.passwordHash === passwordHash
+            );
+
+            if (!user) {
+                showToast('Nesprávne meno/e-mail alebo heslo.', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('novatube_current_user_id', String(user.id));
+            updateAuthHeaderUI();
+            e.target.reset();
+            closeAuthModal();
+            showToast(`Úspešne prihlásený ako ${user.username}!`, 'success');
+        }
+
+        async function openProfileModal() {
+            if (!currentUser) return;
+            document.getElementById('profile-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('profile-username').textContent = currentUser.username;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-created').textContent = `Registrovaný: ${currentUser.createdAt} • IndexedDB`;
+
+            const users = await getAllUsersFromDB();
+            document.getElementById('db-users-count').textContent = users.length;
+            const list = document.getElementById('db-users-list');
+            list.innerHTML = '';
+            users.forEach(u => {
+                const isActive = u.id === currentUser.id;
+                const item = document.createElement('div');
+                item.className = `flex items-center justify-between px-3 py-2 rounded-xl text-xs border ${isActive ? 'bg-rose-950/30 border-rose-500/40 text-white' : 'bg-zinc-950 border-zinc-800 text-zinc-300'}`;
+                item.innerHTML = `
+                    <div class="truncate">
+                        <span class="font-semibold">${escapeHtml(u.username)}</span>
+                        <span class="text-zinc-500 ml-1">(${escapeHtml(u.email)})</span>
+                    </div>
+                    ${isActive
+                        ? '<span class="text-[10px] text-emerald-400 font-bold shrink-0">Aktívny</span>'
+                        : `<button onclick="switchAccount(${u.id})" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold shrink-0">Prepnúť</button>`
+                    }
+                `;
+                list.appendChild(item);
+            });
+
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        async function switchAccount(userId) {
+            const user = await getUserByIdFromDB(userId);
+            if (!user) return;
+            currentUser = user;
+            localStorage.setItem('novatube_current_user_id', String(user.id));
+            updateAuthHeaderUI();
+            openProfileModal();
+            showToast(`Prepnuté na účet ${user.username}.`, 'success');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('novatube_current_user_id');
+            updateAuthHeaderUI();
+            closeProfileModal();
+            showToast('Boli ste odhlásený.', 'info');
+        }
+
+        /* =========================================================
+           6. LOKÁLNA KNIŽNICA MÉDIÍ (INDEXED DB)
+        ========================================================= */
         async function handleLocalUpload(e) {
             e.preventDefault();
             const title = document.getElementById('upload-title').value.trim();
@@ -691,6 +1571,7 @@
                 } else {
                     container.innerHTML = `<video src="${url}" controls autoplay class="w-full h-full bg-black"></video>`;
                 }
+                updatePlayerLayoutForMode();
                 section.classList.remove('hidden');
                 section.scrollIntoView({ behavior: 'smooth', block: 'center' });
             };
@@ -726,6 +1607,8 @@
 
         window.onload = async () => {
             await initDB();
+            await restoreAuthSession();
+            applyDesignMode();
             await loadLocalLibrary();
             await syncVideos(false);
         };
